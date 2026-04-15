@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>🍽️ Restaurant Sales Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: "Inter", sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+    h2, h6 { color: #f8fafc; }
+    .card {
+      background: #1e293b;
+      border: none;
+      border-radius: 1rem;
+      color: #f1f5f9;
+      transition: 0.3s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 16px rgba(0,0,0,0.4);
+    }
+    select.form-select {
+      background-color: #1e293b;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+    }
+    .btn-upload {
+      background-color: #2563eb;
+      color: white;
+      border-radius: 0.5rem;
+      padding: 0.5rem 1rem;
+      border: none;
+      transition: background 0.3s;
+    }
+    .btn-upload:hover {
+      background-color: #1e40af;
+    }
+    #paymentMethod, #ordersChart {
+      height: 180px !important;
+      max-height: 180px;
+    }
+  </style>
+</head>
+<body>
+<div class="container-fluid py-4 px-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">🍽️ Restaurant Sales Dashboard</h2>
+    <div class="d-flex align-items-center gap-3">
+      <form method="GET" action="{{ url_for('dashboard') }}" class="d-flex align-items-center">
+        <label for="month" class="me-2 fw-semibold">Select Month:</label>
+        <select id="month" name="month" class="form-select" onchange="this.form.submit()">
+          {% for month in months %}
+            <option value="{{ month }}" {% if month == selected_month %}selected{% endif %}>{{ month }}</option>
+          {% endfor %}
+        </select>
+      </form>
+      <form action="{{ url_for('upload_file') }}" method="POST" enctype="multipart/form-data">
+        <button type="submit" class="btn-upload">📤 Upload New CSV</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- KPI Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-2">
+      <div class="card p-3 text-center">
+        <h6>Total Sales</h6>
+        <h4 class="text-success fw-bold">₹{{ total_sales }}</h4>
+      </div>
+    </div>
+    <div class="col-md-2">
+      <div class="card p-3 text-center">
+        <h6>Total Orders</h6>
+        <h4 class="text-info fw-bold">{{ total_orders }}</h4>
+      </div>
+    </div>
+    <div class="col-md-2">
+      <div class="card p-3 text-center">
+        <h6>Average Sale</h6>
+        <h4 class="text-primary fw-bold">₹{{ avg_sale }}</h4>
+      </div>
+    </div>
+    <div class="col-md-2">
+      <div class="card p-3 text-center">
+        <h6>Average Discount</h6>
+        <h4 class="text-warning fw-bold">{{ avg_discount }}%</h4>
+      </div>
+    </div>
+    <div class="col-md-2">
+      <div class="card p-3 text-center">
+        <h6>Top Payment Method</h6>
+        <h4 class="text-danger fw-bold">{{ top_method_name }} – ₹{{ top_method_value }}</h4>
+      </div>
+    </div>
+    <div class="col-md-2">
+      <div class="card p-3 text-center">
+        <h6>Top Dish</h6>
+        <h4 class="text-primary fw-bold">{{ top_dish }}</h4>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row: Sales Trend + Top Dishes -->
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card p-3">
+        <h6 class="text-center mb-2">📈 Daily Sales Trend ({{ selected_month }})</h6>
+        <canvas id="salesTrend"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card p-3">
+        <h6 class="text-center mb-2">🍛 Top Selling Dishes</h6>
+        <canvas id="topDishes"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Second Charts Row: Payment + Orders -->
+  <div class="row g-4 mt-3 justify-content-center">
+    <div class="col-lg-6">
+      <div class="card p-3">
+        <h6 class="text-center mb-2">💳 Payment Method Distribution</h6>
+        <canvas id="paymentMethod"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card p-3">
+        <h6 class="text-center mb-2">📊 Daily Orders Count</h6>
+        <canvas id="ordersChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Back to Home -->
+  <div class="mt-4 text-center">
+    <a href="{{ url_for('home') }}" class="btn btn-info btn-lg">⬅ Back to Home</a>
+  </div>
+</div>
+
+<script id="salesData" type="application/json">{{ sales_per_day | default({}) | tojson }}</script>
+<script id="dishData" type="application/json">{{ top_dishes | default({}) | tojson }}</script>
+<script id="paymentData" type="application/json">{{ payment_methods | default({}) | tojson }}</script>
+<script id="ordersData" type="application/json">{{ sales_per_day | default({}) | tojson }}</script> <!-- same as daily sales, can adjust -->
+
+<script>
+const sales = JSON.parse(document.getElementById("salesData").textContent);
+const dishes = JSON.parse(document.getElementById("dishData").textContent);
+const payments = JSON.parse(document.getElementById("paymentData").textContent);
+const orders = JSON.parse(document.getElementById("ordersData").textContent);
+
+let salesChart, dishesChart, paymentChart, ordersChart;
+
+function renderCharts() {
+  if(salesChart) salesChart.destroy();
+  if(dishesChart) dishesChart.destroy();
+  if(paymentChart) paymentChart.destroy();
+  if(ordersChart) ordersChart.destroy();
+
+  // Sales Trend
+  salesChart = new Chart(document.getElementById("salesTrend"), {
+    type: "line",
+    data: { labels: Object.keys(sales), datasets:[{ label:"Sales (₹)", data:Object.values(sales), borderColor:"#38bdf8", backgroundColor:"rgba(56,189,248,0.1)", fill:true, tension:0.3 }] },
+    options:{ scales:{ x:{ ticks:{ color:"#e2e8f0" } }, y:{ ticks:{ color:"#e2e8f0" } } } }
+  });
+
+  // Top Dishes
+  dishesChart = new Chart(document.getElementById("topDishes"), {
+    type:"bar",
+    data:{ labels:Object.keys(dishes), datasets:[{ label:"Orders", data:Object.values(dishes), backgroundColor:"#22c55e" }] },
+    options:{ plugins:{ legend:{ display:false } } }
+  });
+
+  // Payment Method
+  paymentChart = new Chart(document.getElementById("paymentMethod"), {
+    type:"doughnut",
+    data:{ labels:Object.keys(payments), datasets:[{ data:Object.values(payments), backgroundColor:["#3b82f6","#f97316","#a855f7","#22c55e","#eab308"] }] },
+    options:{ plugins:{ legend:{ labels:{ color:"#e2e8f0" } } } }
+  });
+
+  // Daily Orders
+  ordersChart = new Chart(document.getElementById("ordersChart"), {
+    type:"bar",
+    data:{ labels:Object.keys(orders), datasets:[{ label:"Orders Count", data:Object.values(orders), backgroundColor:"#facc15" }] },
+    options:{ plugins:{ legend:{ display:false } }, scales:{ x:{ ticks:{ color:"#e2e8f0" } }, y:{ ticks:{ color:"#e2e8f0" } } } }
+  });
+}
+
+renderCharts();
+</script>
+</body>
+</html>

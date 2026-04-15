@@ -1,0 +1,34 @@
+body {
+  font-family: "Inter", sans-serif;
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+h2, h6 {
+  color: #f8fafc;
+}
+
+.card {
+  background: #1e293b;
+  border: none;
+  border-radius: 1rem;
+  color: #f1f5f9;
+  transition: 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 16px rgba(0,0,0,0.4);
+}
+
+select.form-select {
+  background-color: #1e293b;
+  color: #f1f5f9;
+  border: 1px solid #334155;
+}
+
+canvas {
+  background-color: #fff;
+  border-radius: 12px;
+  padding: 8px;
+}

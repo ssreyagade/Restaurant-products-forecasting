@@ -1,0 +1,26 @@
+Predicted_Dish,Probability,Predicted_Amount (₹),Predicted_Quantity,Predicted_Sales (₹)
+Spring Rolls,0.073,860.31,3,2395.79
+Minestrone Soup,0.072,900.43,2,2089.44
+Chicken Burger,0.072,911.54,2,1961.06
+Szechuan Noodles,0.067,1046.59,2,2283.23
+Butter Chicken,0.057,782.93,3,2399.7
+Margherita Pizza,0.048,858.06,2,1935.11
+Pepperoni Pizza,0.048,798.99,2,1759.4
+Naan,0.047,819.72,3,2285.46
+Masala Chai,0.045,895.0,2,2104.89
+Fried Rice,0.042,868.68,2,1897.53
+Gulab Jamun,0.038,1080.92,2,2622.14
+Garlic Naan,0.037,895.16,2,1892.75
+Spaghetti Aglio e Olio,0.036,995.49,2,2153.87
+Rasgulla,0.034,805.14,2,1959.38
+Chocolate Brownie,0.033,1193.06,2,2700.51
+Penne Arrabiata,0.032,724.22,3,2212.16
+Mango Lassi,0.031,1220.61,3,3157.9
+Greek Salad,0.031,1166.49,2,2350.96
+Dal Makhani,0.029,462.73,2,905.67
+Veggie Burger,0.028,992.51,3,2827.44
+Paneer Tikka,0.026,604.79,3,1659.75
+Chicken Biryani,0.022,905.47,2,2135.95
+Vegetable Biryani,0.02,869.78,2,2167.48
+Tomato Soup,0.018,741.51,2,1767.79
+Caesar Salad,0.015,1050.45,3,3102.43
